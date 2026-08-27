@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Content Downloader</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#ffd83d" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1 class="logo">WEB CONTENT<br /><span class="logo-alt">DOWNLOADER</span></h1>
+    <p class="subtitle">
+      Point it at a site. It walks the sub-pages and hands you every image, GIF and video
+      with its own download button.
+    </p>
+  </header>
+
+  <div class="panel scan-panel">
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" data-mode="links">CRAWL LINKS</button>
+      <button type="button" class="mode-tab" data-mode="pattern">URL PATTERN</button>
+      <button type="button" class="mode-tab" data-mode="grab">SHARED LINK</button>
+    </div>
+
+    <form id="scrape-form">
+      <div id="links-mode" class="mode-body">
+        <input
+          type="text"
+          id="url-input"
+          class="big-input"
+          placeholder="example.com  or  example.com/gallery"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p class="hint">
+          Starts here and follows links to other pages on the same site
+          (<code>/1/index.html</code>, <code>/2/index.html</code>, and so on) until it hits your
+          page limit.
+        </p>
+        <div class="option-row">
+          <label class="option">
+            PAGES
+            <input type="number" id="pages-input" value="5" min="1" max="100" />
+          </label>
+          <label class="option checkbox">
+            <input type="checkbox" id="subdomains-toggle" />
+            FOLLOW SUBDOMAINS
+          </label>
+          <label class="option checkbox">
+            <input type="checkbox" id="robots-toggle" checked />
+            RESPECT ROBOTS.TXT
+          </label>
+          <label class="option checkbox hot">
+            <input type="checkbox" id="render-toggle" />
+            RENDER JS
+          </label>
+        </div>
+        <p class="hint render-hint">
+          <strong>Images missing or blocked?</strong> Tick <code>RENDER JS</code>. It opens each
+          page in a real headless Chrome, scrolls to trigger lazy loading, and grabs what the
+          browser actually loaded. Slower, but it sees JavaScript galleries and gets past most
+          blocks that return "403 Forbidden".
+        </p>
+      </div>
+
+      <div id="pattern-mode" class="mode-body hidden">
+        <input
+          type="text"
+          id="pattern-input"
+          class="big-input"
+          placeholder="example.com/{n}/index.html"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p class="hint">
+          Use <code>{n}</code> where the number goes. It scans every page in the range, even the
+          ones nothing links to. <code>{n:3}</code> zero-pads, so page 7 becomes
+          <code>007</code>.
+        </p>
+        <div class="option-row">
+          <label class="option">
+            FROM
+            <input type="number" id="from-input" value="1" min="0" />
+          </label>
+          <label class="option">
+            TO
+            <input type="number" id="to-input" value="10" min="0" />
+          </label>
+          <label class="option checkbox">
+            <input type="checkbox" id="pattern-robots-toggle" checked />
+            RESPECT ROBOTS.TXT
+          </label>
+          <label class="option checkbox hot">
+            <input type="checkbox" id="pattern-render-toggle" />
+            RENDER JS
+          </label>
+        </div>
+      </div>
+
+      <div id="grab-mode" class="mode-body hidden">
+        <div class="platform-row">
+          <label class="platform-pick">
+            <span>PLATFORM</span>
+            <select id="platform-select" class="platform-select">
+              <option value="instagram">Instagram</option>
+              <option value="twitter">X / Twitter</option>
+              <option value="auto">Auto-detect (other sites)</option>
+            </select>
+          </label>
+        </div>
+        <input
+          type="text"
+          id="grab-input"
+          class="big-input"
+          placeholder="https://www.instagram.com/reel/…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div class="option-row">
+          <label class="option checkbox" title="Reads your Chrome cookies so private, age-restricted, or rate-limited posts you can already see will download.">
+            <input type="checkbox" id="grab-login-toggle" />
+            USE MY CHROME LOGIN
+          </label>
+        </div>
+        <p class="hint">
+          Paste a link to a single post, reel, or tweet and it pulls the image or video straight
+          from it — Instagram carousels come back as separate items. Powered by
+          <code>yt-dlp</code>, which also handles TikTok, YouTube, Reddit and more under
+          <strong>Auto-detect</strong>. For scraping a whole web page, use the CRAWL / PATTERN
+          tabs instead.
+        </p>
+        <p id="grab-unavailable" class="hint grab-unavailable hidden">
+          <strong>yt-dlp isn't installed.</strong> This mode needs it. Install with:
+          <code>python -m pip install --user yt-dlp</code>, then restart the server.
+        </p>
+      </div>
+
+      <div class="action-row">
+        <button type="submit" id="scan-btn" class="btn btn-primary">SCAN &rarr;</button>
+        <button type="button" id="stop-btn" class="btn btn-stop hidden">STOP</button>
+        <button type="button" id="subdomain-panel-toggle" class="btn btn-ghost">
+          DNS HOST PROBE
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <section id="subdomain-panel" class="panel sub-panel hidden">
+    <h2 class="panel-title">DNS HOST PROBE</h2>
+    <p class="hint">
+      A different job from crawling: this looks for separate <em>hosts</em> on a domain
+      (<code>shop.example.com</code>), not pages on one site. Guesses common names, keeps the ones
+      that resolve and answer. Only probe domains you own or may test.
+    </p>
+    <div class="sub-bar">
+      <input
+        type="text"
+        id="domain-input"
+        class="big-input"
+        placeholder="example.com"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <label class="option">
+        LIMIT
+        <input type="number" id="sub-limit-input" value="20" min="1" max="100" />
+      </label>
+      <button type="button" id="find-subs-btn" class="btn btn-alt">FIND</button>
+    </div>
+    <div id="sub-status" class="sub-status hidden"></div>
+    <div id="sub-results" class="sub-results"></div>
+  </section>
+
+  <main>
+    <div id="progress" class="panel progress hidden">
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      <div id="progress-text" class="progress-text"></div>
+      <details id="pages-details" class="pages-details">
+        <summary>PAGES SCANNED (<span id="pages-count">0</span>)</summary>
+        <div id="pages-list" class="pages-list"></div>
+      </details>
+    </div>
+
+    <div id="status" class="status hidden"></div>
+
+    <div id="toolbar" class="toolbar hidden">
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-filter="all">ALL <span id="count-all"></span></button>
+        <button class="filter-btn" data-filter="image">IMAGES <span id="count-image"></span></button>
+        <button class="filter-btn" data-filter="gif">GIFS <span id="count-gif"></span></button>
+        <button class="filter-btn" data-filter="video">VIDEOS <span id="count-video"></span></button>
+      </div>
+      <div class="toolbar-right">
+        <label class="option" title="Hide images smaller than this. Items with unknown size always show.">
+          MIN PX
+          <input type="number" id="min-size-input" value="0" min="0" step="50" />
+        </label>
+        <select id="source-filter" class="source-filter">
+          <option value="all">ALL PAGES</option>
+        </select>
+        <button id="download-all-btn" class="btn btn-alt">DOWNLOAD ALL SHOWN</button>
+      </div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

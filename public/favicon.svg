@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Neo-brutalist download mark: full-bleed yellow, hard black frame, bold down-arrow into a tray -->
+  <rect width="64" height="64" fill="#ffd83d"/>
+  <rect x="4.5" y="4.5" width="55" height="55" fill="none" stroke="#12100e" stroke-width="4"/>
+  <!-- arrow stem -->
+  <rect x="27" y="14" width="10" height="20" fill="#12100e"/>
+  <!-- arrow head -->
+  <path d="M18 32 L46 32 L32 48 Z" fill="#12100e"/>
+  <!-- tray / baseline -->
+  <rect x="16" y="51" width="32" height="6" fill="#12100e"/>
+</svg>

@@ -1,0 +1,8 @@
+# Local-only, heavy, or dev files — keep them out of the Vercel deployment.
+# The serverless function (api/index.js) uses core.js only, never these.
+server.js
+renderer.js
+downloader.js
+scripts
+requirements.txt
+README.md

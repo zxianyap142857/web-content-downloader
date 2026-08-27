@@ -1,0 +1,14 @@
+{
+  "name": "Web Content Downloader",
+  "short_name": "WebDL",
+  "description": "Scan a site or paste a social link and download its images, GIFs, and videos.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdf3e3",
+  "theme_color": "#ffd83d",
+  "icons": [
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }
+  ]
+}
